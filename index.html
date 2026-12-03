@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563EB">
+<title>El Negocio en el Bolsillo</title>
+<style>
+:root{--azul:#2563EB;--celeste:#38BDF8;--noche:#172554;--menta:#A7F3D0;--bg:#F5F8FC;--card:#FFFFFF;--gris:#64748B;--txt:#172554;--borde:#E2E8F0;--ok:#047857;--err:#B91C1C;--sombra:0 2px 12px rgba(23,37,84,.08);color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0B1230;--card:#111B45;--txt:#F5F8FC;--gris:#94A3B8;--borde:#22306A;--ok:#6EE7B7;--err:#FCA5A5;--sombra:none;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Nunito","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--txt);font-size:16px;line-height:1.45}
+h1,h2,h3{margin:0;line-height:1.2}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--celeste);outline-offset:2px}
+.hidden{display:none!important}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--sombra);border:1px solid var(--borde);padding:18px}
+.btn{border:0;border-radius:14px;padding:13px 18px;font-weight:700;background:var(--azul);color:#fff;cursor:pointer;min-height:48px}
+.btn.sec{background:transparent;color:var(--azul);border:1.5px solid var(--azul)}
+.btn:disabled{opacity:.6;cursor:wait}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+input{width:100%;padding:13px;border-radius:12px;border:1.5px solid var(--borde);background:var(--card);color:var(--txt);min-height:48px}
+.msg{margin-top:12px;font-size:14px;font-weight:600}
+.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+/* Acceso */
+.acceso{min-height:100%;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,var(--noche),var(--azul))}
+.acceso .card{width:100%;max-width:400px}
+.marca{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.marca svg{width:64px;height:64px;flex:none}
+.marca h1{font-size:20px}
+.tabs{display:flex;gap:8px;margin:16px 0 4px}
+.tabs button{flex:1}
+/* App */
+#app{display:flex;min-height:100%}
+.side{display:none;width:250px;background:var(--noche);color:#fff;padding:20px 14px;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.side .marca{color:#fff;margin-bottom:18px}
+.side .marca svg{width:44px;height:44px}
+.nav-i{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:none;border:0;color:inherit;font-weight:700;cursor:pointer;text-align:left;width:100%}
+.nav-i[aria-current=page]{background:var(--azul)}
+.nav-i svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{flex:1;min-width:0;padding:20px 16px calc(96px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}
+.top h2{font-size:24px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.kpi b{display:block;font-size:30px}
+.kpi span{color:var(--gris);font-size:14px}
+.estado{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:800;background:var(--menta);color:#064E3B}
+.estado.pen{background:var(--borde);color:var(--gris)}
+ul.lista{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px}
+ul.lista li{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--borde);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.bar .nav-i{flex-direction:column;gap:2px;font-size:12px;color:var(--gris);padding:6px 2px;justify-content:center;align-items:center}
+.bar .nav-i[aria-current=page]{background:none;color:var(--azul)}
+.fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;border:0;background:var(--celeste);color:var(--noche);box-shadow:0 6px 18px rgba(37,99,235,.4);z-index:6;cursor:pointer}
+.fab svg{width:28px;height:28px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round}
+@media(min-width:860px){.side{display:flex}.bar,.fab{display:none}main{padding:32px 40px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Configuración de Supabase -->
+<section id="v-config" class="acceso hidden">
+  <div class="card">
+    <div class="marca"><div data-fox></div><h1>Conectar con Supabase</h1></div>
+    <p style="color:var(--gris)">Pegá los datos de tu proyecto, en Supabase: Project Settings &gt; API. Usá solo la clave <b>anon / publishable</b>. Nunca pegues la clave <b>service_role</b> acá.</p>
+    <form id="f-config" novalidate>
+      <label for="c-url">URL del proyecto</label>
+      <input id="c-url" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off" required>
+      <label for="c-key">Clave anon (pública)</label>
+      <input id="c-key" type="text" placeholder="eyJ… o sb_publishable_…" autocomplete="off" required>
+      <p id="c-msg" class="msg err" role="alert"></p>
+      <button class="btn" style="width:100%;margin-top:14px">Guardar y continuar</button>
+    </form>
+  </div>
+</section>
+
+<!-- Ingreso -->
+<section id="v-auth" class="acceso hidden">
+  <div class="card">
+    <div class="marca"><div data-fox></div><h1>El Negocio en el Bolsillo</h1></div>
+    <p style="color:var(--gris);margin:0">Ventas, stock y caja de tu negocio, en tu teléfono.</p>
+    <div class="tabs" role="tablist">
+      <button type="button" class="btn" id="t-in" role="tab">Ingresar</button>
+      <button type="button" class="btn sec" id="t-up" role="tab">Crear cuenta</button>
+    </div>
+    <form id="f-auth" novalidate>
+      <label for="a-mail">Correo electrónico</label>
+      <input id="a-mail" type="email" autocomplete="email" required>
+      <label for="a-pass">Contraseña</label>
+      <input id="a-pass" type="password" autocomplete="current-password" minlength="8" required>
+      <p id="a-msg" class="msg" role="alert"></p>
+      <button class="btn" id="a-go" style="width:100%;margin-top:14px">Ingresar</button>
+    </form>
+    <p style="text-align:center;margin:14px 0 0"><button type="button" class="btn sec" id="a-cfg" style="min-height:40px;padding:8px 14px">Cambiar proyecto Supabase</button></p>
+  </div>
+</section>
+
+<!-- App -->
+<div id="app" class="hidden">
+  <aside class="side">
+    <div class="marca"><div data-fox></div><h1 style="font-size:16px">El Negocio<br>en el Bolsillo</h1></div>
+    <nav id="nav-side" aria-label="Principal"></nav>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+  <nav class="bar" id="nav-bar" aria-label="Principal"></nav>
+  <button class="fab" id="fab" aria-label="Registrar venta"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+<script>
+"use strict";
+/* ===== Configuración central: todo lo editable vive acá, no disperso ===== */
+const CONFIG = {
+  locale: "es-AR", moneda: "ARS",
+  planes: [ // Valores iniciales configurables. Después irán a una tabla en Supabase.
+    {id:"gratis", nombre:"Gratis", precio:0},
+    {id:"premium", nombre:"Premium", precio:12900},
+    {id:"profesional", nombre:"Profesional", precio:29900},
+    {id:"business", nombre:"Business", precio:54900},
+    {id:"corporativo", nombre:"Corporativo", precio:84900}
+  ],
+  pruebaDias: 30
+};
+const ARS = n => new Intl.NumberFormat(CONFIG.locale,{style:"currency",currency:CONFIG.moneda}).format(n);
+const FECHA = d => new Intl.DateTimeFormat(CONFIG.locale,{day:"2-digit",month:"2-digit",year:"numeric"}).format(d);
+
+/* ===== Utilidades ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+const FOX = `<svg viewBox="0 0 64 64" role="img" aria-label="Mascota: zorro con anteojos y bufanda"><path d="M8 6l16 12H40L56 6l2 26c0 14-12 24-26 24S6 46 6 32z" fill="#C2410C"/><path d="M12 12l9 7-8 7zM52 12l-9 7 8 7z" fill="#7C2D12"/><path d="M32 56c-9 0-17-6-19-15 6 3 12 3 19-2 7 5 13 5 19 2-2 9-10 15-19 15z" fill="#FDF2DC"/><circle cx="22" cy="31" r="7" fill="none" stroke="#172554" stroke-width="2.4"/><circle cx="42" cy="31" r="7" fill="none" stroke="#172554" stroke-width="2.4"/><path d="M29 31h6" stroke="#172554" stroke-width="2.4"/><circle cx="22" cy="31" r="2.4" fill="#172554"/><circle cx="42" cy="31" r="2.4" fill="#172554"/><path d="M28 42h8l-4 5z" fill="#172554"/><path d="M14 52q18 8 36 0v6q-18 8-36 0z" fill="#A7F3D0"/></svg>`;
+document.querySelectorAll("[data-fox]").forEach(e=>e.outerHTML=FOX);
+
+/* ===== Supabase ===== */
+let sb=null, user=null;
+function conectar(){
+  const url=store.get("nb_url"), key=store.get("nb_key");
+  if(!url||!key||!window.supabase) return false;
+  sb=window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true}});
+  return true;
+}
+function vista(id){["v-config","v-auth","app"].forEach(v=>$("#"+v).classList.toggle("hidden",v!==id))}
+
+$("#f-config").addEventListener("submit",e=>{
+  e.preventDefault();
+  const url=$("#c-url").value.trim(), key=$("#c-key").value.trim(), m=$("#c-msg");
+  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(url)){m.textContent="La URL debe ser como https://xxxx.supabase.co";return}
+  if(key.length<20){m.textContent="La clave parece incompleta.";return}
+  try{ if(JSON.parse(atob(key.split(".")[1])).role==="service_role"){m.textContent="Esa es la clave secreta (service_role). Usá la clave anon.";return} }catch(_){}
+  store.set("nb_url",url.replace(/\/$/,"")); store.set("nb_key",key); m.textContent="";
+  iniciar();
+});
+$("#a-cfg").onclick=()=>{store.del("nb_url");store.del("nb_key");vista("v-config")};
+
+let modo="in";
+function setModo(m){
+  modo=m;
+  $("#t-in").className=m==="in"?"btn":"btn sec"; $("#t-up").className=m==="up"?"btn":"btn sec";
+  $("#a-go").textContent=m==="in"?"Ingresar":"Crear cuenta";
+  $("#a-pass").autocomplete=m==="in"?"current-password":"new-password";
+  $("#a-msg").textContent="";
+}
+$("#t-in").onclick=()=>setModo("in"); $("#t-up").onclick=()=>setModo("up");
+
+$("#f-auth").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const mail=$("#a-mail").value.trim(), pass=$("#a-pass").value, m=$("#a-msg"), b=$("#a-go");
+  m.className="msg err";
+  if(!/^\S+@\S+\.\S+$/.test(mail)){m.textContent="Ingresá un correo válido.";return}
+  if(pass.length<8){m.textContent="La contraseña debe tener al menos 8 caracteres.";return}
+  b.disabled=true; m.className="msg"; m.textContent="Procesando…";
+  try{
+    if(modo==="in"){
+      const {error}=await sb.auth.signInWithPassword({email:mail,password:pass});
+      if(error) throw error;
+    }else{
+      const {data,error}=await sb.auth.signUp({email:mail,password:pass});
+      if(error) throw error;
+      if(!data.session){m.className="msg ok";m.textContent="Cuenta creada. Revisá tu correo para confirmarla y después ingresá.";b.disabled=false;return}
+    }
+  }catch(err){
+    m.className="msg err";
+    m.textContent=/Invalid login/i.test(err.message)?"Correo o contraseña incorrectos.":"No se pudo completar: "+err.message;
+  }
+  b.disabled=false;
+});
+
+/* ===== Navegación ===== */
+const ICON={
+  inicio:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  ventas:'<path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+  stock:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  caja:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  mas:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
+};
+const RUTAS=[["inicio","Inicio"],["ventas","Ventas"],["stock","Stock"],["caja","Caja"],["mas","Más"]];
+function pintarNav(){
+  const html=r=>RUTAS.map(([id,n])=>`<button class="nav-i" data-r="${id}" ${r===id?'aria-current="page"':""}><svg viewBox="0 0 24 24">${ICON[id]}</svg>${n}</button>`).join("");
+  const r=ruta();
+  $("#nav-side").innerHTML=html(r); $("#nav-bar").innerHTML=html(r);
+  document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{location.hash=b.dataset.r});
+}
+const ruta=()=>(RUTAS.find(r=>r[0]===location.hash.slice(1))||RUTAS[0])[0];
+$("#fab").onclick=()=>{location.hash="ventas"};
+window.addEventListener("hashchange",()=>{if(user)render()});
+
+/* ===== Pantallas ===== */
+const PENDIENTE=(t,txt)=>`<div class="card"><span class="estado pen">Pendiente</span><h3 style="margin:10px 0 6px">${t}</h3><p style="color:var(--gris);margin:0">${txt}</p></div>`;
+
+async function contar(tabla){
+  const {count,error}=await sb.from(tabla).select("*",{count:"exact",head:true});
+  return error?{error:error.message}:{n:count};
+}
+
+async function pantallaInicio(el){
+  el.innerHTML=`<div class="top"><h2>Inicio</h2><span style="color:var(--gris)">${FECHA(new Date())}</span></div><div class="grid" id="kpis"><div class="card kpi"><span>Cargando…</span></div></div><h3 style="margin:26px 0 10px">Estado del sistema</h3><div class="card"><ul class="lista" id="est"></ul></div>`;
+  const tablas=[["products","Productos"],["clients","Clientes"],["suppliers","Proveedores"],["sales","Ventas registradas"]];
+  const res=await Promise.all(tablas.map(t=>contar(t[0])));
+  $("#kpis").innerHTML=res.map((r,i)=>`<div class="card kpi"><b>${r.error?"—":r.n}</b><span>${tablas[i][1]}</span>${r.error?`<p class="msg err" style="margin:6px 0 0">No se pudo leer: ${esc(r.error)}</p>`:""}</div>`).join("");
+  const est=[["Acceso con Supabase Auth","ok"],["Lectura protegida por RLS (tablas existentes)","ok"],["Ventas, stock y caja operativos","pen"],["Copiloto con IA","pen"],["Suscripciones y Mercado Pago","pen"]];
+  $("#est").innerHTML=est.map(([t,s])=>`<li><span>${t}</span><span class="estado ${s==="ok"?"":"pen"}">${s==="ok"?"Implementado":"Pendiente"}</span></li>`).join("");
+}
+
+function render(){
+  pintarNav();
+  const el=$("#main"), r=ruta();
+  if(r==="inicio") return pantallaInicio(el);
+  const T={
+    ventas:["Ventas","Punto de venta, carrito, lector de códigos y pagos. Se construye en la próxima etapa."],
+    stock:["Stock","Catálogo, SKU, costos, márgenes y alertas de stock mínimo."],
+    caja:["Caja","Apertura, arqueo, cierre y diferencias de efectivo."]
+  };
+  if(T[r]){el.innerHTML=`<div class="top"><h2>${T[r][0]}</h2></div>${PENDIENTE(T[r][0],T[r][1])}`;return}
+  el.innerHTML=`<div class="top"><h2>Más</h2></div>
+    <div class="card"><p style="margin:0 0 4px;color:var(--gris)">Sesión iniciada como</p><b>${esc(user.email)}</b>
+    <p style="margin:14px 0 0"><button class="btn sec" id="salir">Cerrar sesión</button></p></div>
+    <h3 style="margin:22px 0 10px">Planes (configurables)</h3>
+    <div class="grid">${CONFIG.planes.map(p=>`<div class="card kpi"><b style="font-size:20px">${p.nombre}</b><span>${p.precio?ARS(p.precio)+"/mes":"Sin costo"}</span></div>`).join("")}</div>
+    <p style="color:var(--gris)">${CONFIG.pruebaDias} días de prueba sin tarjeta. Los planes todavía no limitan funciones: etapa pendiente.</p>
+    <div style="margin-top:14px">${PENDIENTE("Clientes, proveedores, empleados, informes y sucursales","Se incorporan después de Ventas, Stock y Caja.")}</div>`;
+  $("#salir").onclick=async()=>{if(confirm("¿Querés cerrar la sesión?"))await sb.auth.signOut()};
+}
+
+/* ===== Arranque ===== */
+async function iniciar(){
+  if(!conectar()){vista("v-config");return}
+  sb.auth.onAuthStateChange((_ev,session)=>{
+    user=session?session.user:null;
+    if(user){vista("app");render()}else{vista("v-auth")}
+  });
+  const {data}=await sb.auth.getSession();
+  if(!data.session) vista("v-auth");
+}
+if("serviceWorker" in navigator){/* PWA offline: pendiente de etapa 10 */}
+iniciar();
+</script>
+</body>
+</html>
